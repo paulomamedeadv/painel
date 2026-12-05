@@ -114,8 +114,11 @@ function buscarTela() {
 
 var cache = lerCache();
 if (cache) {
-  /* Abre na hora com a cópia guardada; se houver versão nova, ela é guardada e aparece o aviso "Atualizar". */
-  mostrar(cache, true);
+  /* Abre na hora com a cópia guardada; se houver versão nova, ela é guardada e aparece o aviso "Atualizar".
+     Espera esta página terminar de ser lida: trocar a tela no meio da leitura deixava a tela de carregamento
+     por cima e o painel embaixo dela. */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mostrar(cache, true); });
+  else mostrar(cache, true);
 } else {
   buscarTela().then(function (h) { guardarCache(h); mostrar(h); }).catch(function () {
     document.getElementById('msg').innerHTML = 'Não consegui abrir o painel. Confira a internet.<br><button onclick="location.reload()">Tentar de novo</button>';
