@@ -1,0 +1,13 @@
+{
+  "name": "Painel do Escritório",
+  "short_name": "Painel",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F6F3",
+  "theme_color": "#1C2A36",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "https://fonts.gstatic.com/s/e/notoemoji/latest/2696_fe0f/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
