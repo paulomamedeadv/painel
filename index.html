@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#1C2A36">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/2696_fe0f/512.png">
-<link rel="apple-touch-icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/2696_fe0f/512.png">
+<link rel="icon" href="icone-512.png">
+<link rel="apple-touch-icon" href="icone-180.png">
 <style>
   html,body{margin:0;height:100%;background:#F5F6F3;color:#1C2A36;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
   @media (prefers-color-scheme:dark){html,body{background:#11171C;color:#E4E8EB}}
@@ -29,6 +29,7 @@ var EXEC = 'https://script.google.com/macros/s/AKfycbztYu3lAr4qRiImYLQYf-8Lk0qgq
 
 /* Faz o google.script.run do painel funcionar fora do Google, chamando o Apps Script pela internet. */
 function instalarPonte(EXEC) {
+  window.PAINEL_SITE = true;
   window.google = { script: { get run() {
     var ok, ko, o = new Proxy({}, { get: function (t, nome) {
       if (nome === 'withSuccessHandler') return function (f) { ok = f; return o; };
@@ -47,10 +48,35 @@ function instalarPonte(EXEC) {
 
 var CABECA = [].map.call(document.querySelectorAll('meta[name^="apple"],meta[name="mobile-web-app-capable"],meta[name="theme-color"],meta[name="robots"],link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]'),
   function (e) { return e.outerHTML; }).join('') + '<title>Painel do Escritório</title>';
-var PONTE = '<script>(' + instalarPonte.toString() + ')(' + JSON.stringify(EXEC) + ');<\/script>';
+/* Quando o painel abre pela cópia guardada, confere em segundo plano se há versão nova e avisa. */
+function verificarVersao(EXEC, hashAtual) {
+  function h(t) { var x = 5381; for (var i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return String(x); }
+  fetch(EXEC + '?site=1', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    if (!t || t.indexOf('Painel do Escritório') < 0 || h(t) === hashAtual) return;
+    try { localStorage.setItem('painel_tela', t); } catch (e) {}
+    function mostrarAviso() {
+      var f = document.createElement('div');
+      f.setAttribute('role', 'status');
+      f.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:300;background:#1C2A36;color:#fff;padding:10px 10px 10px 16px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.25);font:14px system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;max-width:92vw';
+      f.appendChild(document.createTextNode('Há uma versão nova do painel.'));
+      var b = document.createElement('button');
+      b.textContent = 'Atualizar';
+      b.style.cssText = 'background:#fff;color:#1C2A36;border:0;border-radius:6px;padding:7px 14px;font:600 13.5px system-ui,-apple-system,sans-serif';
+      b.onclick = function () { location.reload(); };
+      f.appendChild(b);
+      document.body.appendChild(f);
+    }
+    if (document.body) mostrarAviso(); else document.addEventListener('DOMContentLoaded', mostrarAviso);
+  }).catch(function () {});
+}
+function hashTexto(t) { var x = 5381; for (var i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return String(x); }
+function ponte(daCopia, html) {
+  return '<script>(' + instalarPonte.toString() + ')(' + JSON.stringify(EXEC) + ');' +
+    (daCopia ? '(' + verificarVersao.toString() + ')(' + JSON.stringify(EXEC) + ',' + JSON.stringify(hashTexto(html)) + ');' : '') + '<\/script>';
+}
 
-function mostrar(html) {
-  html = html.replace(/<head>/i, '<head>' + CABECA + PONTE);
+function mostrar(html, daCopia) {
+  html = html.replace(/<head>/i, '<head>' + CABECA + ponte(daCopia, html));
   document.open(); document.write(html); document.close();
 }
 function lerCache() { try { return localStorage.getItem('painel_tela') || ''; } catch (e) { return ''; } }
@@ -67,9 +93,8 @@ function buscarTela() {
 
 var cache = lerCache();
 if (cache) {
-  /* Abre na hora com a última versão guardada e atualiza a cópia para a próxima abertura. */
-  buscarTela().then(guardarCache).catch(function () {});
-  mostrar(cache);
+  /* Abre na hora com a cópia guardada; se houver versão nova, ela é guardada e aparece o aviso "Atualizar". */
+  mostrar(cache, true);
 } else {
   buscarTela().then(function (h) { guardarCache(h); mostrar(h); }).catch(function () {
     document.getElementById('msg').innerHTML = 'Não consegui abrir o painel. Confira a internet.<br><button onclick="location.reload()">Tentar de novo</button>';
