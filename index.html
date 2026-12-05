@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel do Escritório</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1C2A36">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/2696_fe0f/512.png">
+<link rel="apple-touch-icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/2696_fe0f/512.png">
+<style>
+  html,body{margin:0;height:100%;background:#F5F6F3;color:#1C2A36;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+  @media (prefers-color-scheme:dark){html,body{background:#11171C;color:#E4E8EB}}
+  #carga{height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+  #carga button{margin-top:14px;font:inherit;padding:10px 18px;border-radius:8px;border:0;background:#2F5D50;color:#fff}
+</style>
+</head>
+<body>
+<div id="carga"><div id="msg">Abrindo o painel…</div></div>
+<script>
+/* Painel do Escritório: esta página só abre o painel. A tela e os dados vêm do Google Apps Script
+   do escritório, sempre protegidos pelo usuário e senha do painel. Nenhum dado fica guardado aqui. */
+var EXEC = 'https://script.google.com/macros/s/AKfycbztYu3lAr4qRiImYLQYf-8Lk0qgq-PFtCNAvCyr3RzeVamyTPfCD22SBCVr5IqeBtLCeA/exec';
+
+/* Faz o google.script.run do painel funcionar fora do Google, chamando o Apps Script pela internet. */
+function instalarPonte(EXEC) {
+  window.google = { script: { get run() {
+    var ok, ko, o = new Proxy({}, { get: function (t, nome) {
+      if (nome === 'withSuccessHandler') return function (f) { ok = f; return o; };
+      if (nome === 'withFailureHandler') return function (f) { ko = f; return o; };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ f: nome, a: args }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.ok) { if (ok) ok(j.r); } else if (ko) ko(new Error(j.erro)); })
+          .catch(function () { if (ko) ko(new Error('Sem conexão com o servidor. Confira a internet e tente de novo.')); });
+      };
+    } });
+    return o;
+  } } };
+}
+
+var CABECA = [].map.call(document.querySelectorAll('meta[name^="apple"],meta[name="mobile-web-app-capable"],meta[name="theme-color"],meta[name="robots"],link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]'),
+  function (e) { return e.outerHTML; }).join('') + '<title>Painel do Escritório</title>';
+var PONTE = '<script>(' + instalarPonte.toString() + ')(' + JSON.stringify(EXEC) + ');<\/script>';
+
+function mostrar(html) {
+  html = html.replace(/<head>/i, '<head>' + CABECA + PONTE);
+  document.open(); document.write(html); document.close();
+}
+function lerCache() { try { return localStorage.getItem('painel_tela') || ''; } catch (e) { return ''; } }
+function guardarCache(h) { try { localStorage.setItem('painel_tela', h); } catch (e) {} }
+function buscarTela() {
+  return fetch(EXEC + '?site=1', { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function (h) {
+    if (h.indexOf('Painel do Escritório') < 0) throw new Error('resposta inesperada');
+    return h;
+  });
+}
+
+var cache = lerCache();
+if (cache) {
+  /* Abre na hora com a última versão guardada e atualiza a cópia para a próxima abertura. */
+  buscarTela().then(guardarCache).catch(function () {});
+  mostrar(cache);
+} else {
+  buscarTela().then(function (h) { guardarCache(h); mostrar(h); }).catch(function () {
+    document.getElementById('msg').innerHTML = 'Não consegui abrir o painel. Confira a internet.<br><button onclick="location.reload()">Tentar de novo</button>';
+  });
+}
+</script>
+</body>
+</html>
