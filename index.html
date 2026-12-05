@@ -13,36 +13,44 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone-512.png">
 <link rel="apple-touch-icon" href="icone-180.png">
+<!-- Imagem de abertura do app no iPhone (uma por tamanho de tela) -->
+<link rel="apple-touch-startup-image" href="abertura-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="abertura-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <style>
   html,body{margin:0;height:100%;background:#F5F6F3;color:#1C2A36;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
   @media (prefers-color-scheme:dark){html,body{background:#11171C;color:#E4E8EB}}
-  /* Tela de carregamento com o formato do painel, só na primeira abertura em cada aparelho */
-  :root{--bloco:#E6E8E3;--barra:#1C2A36}
-  @media (prefers-color-scheme:dark){:root{--bloco:#222B32;--barra:#0C1216}}
-  #carga{min-height:100%;display:grid;grid-template-columns:248px minmax(0,1fr)}
-  #carga .lado{background:var(--barra)}
-  #carga .area{padding:32px 44px;max-width:1120px}
-  #carga .topo{display:none}
-  #carga i{display:block;border-radius:10px;background:var(--bloco)}
-  #carga .t1{height:34px;width:240px} #carga .t2{height:14px;width:180px;margin-top:12px;border-radius:6px}
-  #carga .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
-  #carga .kpis i{height:92px} #carga .l{height:58px;margin-top:10px} #carga .l.c{height:20px;width:160px;margin-top:34px}
-  #msg{margin-top:22px;color:#76818A;font-size:14px}
-  #msg button{margin-top:12px;font:inherit;padding:10px 18px;border-radius:8px;border:0;background:#2F5D50;color:#fff;display:block}
-  @media (prefers-reduced-motion:no-preference){#carga i{animation:pulsa 1.4s ease-in-out infinite}@keyframes pulsa{50%{opacity:.55}}}
-  @media (max-width:860px){
-    #carga{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
-    #carga .lado{display:none}
-    #carga .topo{display:block;height:60px;background:var(--barra);padding-top:env(safe-area-inset-top)}
-    #carga .area{padding:20px 16px}
-    #carga .kpis{gap:8px;margin-top:20px} #carga .kpis i{height:72px}
+  /* Tela de abertura: só aparece na primeira abertura em cada aparelho ou com internet lenta.
+     Mesmo desenho da imagem de abertura do app no iPhone, para a passagem ser contínua. */
+  #carga{position:fixed;inset:0;background:#1C2A36;color:#F5F6F3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px 24px calc(24px + env(safe-area-inset-bottom));text-align:center;font-family:Georgia,'Times New Roman',serif}
+  #carga .pm{font-weight:700;font-size:64px;line-height:1;letter-spacing:.02em}
+  #carga .faixa{width:56px;height:3px;background:rgba(201,166,90,.28);margin:18px auto 22px;border-radius:2px;overflow:hidden;position:relative}
+  #carga .faixa::after{content:"";position:absolute;inset:0;background:#C9A65A}
+  #carga .nome{font-size:21px;letter-spacing:.01em}
+  #carga .sub{font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:#9FB0BC;margin-top:6px;max-width:30ch}
+  #msg{margin-top:34px;font:14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:#9FB0BC;min-height:21px}
+  #msg button{margin:14px auto 0;font:600 15px system-ui,-apple-system,sans-serif;padding:11px 20px;border-radius:8px;border:0;background:#C9A65A;color:#1C2A36;display:block}
+  @media (prefers-reduced-motion:no-preference){
+    #carga .faixa::after{width:45%;animation:corre 1.2s ease-in-out infinite}
+    @keyframes corre{from{transform:translateX(-100%)}to{transform:translateX(225%)}}
+    #msg:not(.erro){opacity:0;animation:aparece .3s ease-out 1.6s forwards}
+    @keyframes aparece{to{opacity:1}}
   }
 </style>
 </head>
 <body>
-<div id="carga" aria-busy="true"><div class="topo"></div><div class="lado"></div>
-  <div class="area"><i class="t1"></i><i class="t2"></i><div class="kpis"><i></i><i></i><i></i><i></i></div>
-    <i class="l c"></i><i class="l"></i><i class="l"></i><i class="l"></i><div id="msg" role="status">Abrindo o painel…</div></div></div>
+<div id="carga" aria-busy="true"><div class="pm" aria-hidden="true">PM</div><div class="faixa" aria-hidden="true"></div>
+  <div class="nome">Paulo Mamede</div><div class="sub">Advocacia em Direito Digital e LGPD</div>
+  <div id="msg" role="status">Abrindo o painel…</div></div>
 <script>
 /* Painel do Escritório: esta página só abre o painel. A tela e os dados vêm do Google Apps Script
    do escritório, sempre protegidos pelo usuário e senha do painel. Nenhum dado fica guardado aqui. */
@@ -67,7 +75,7 @@ function instalarPonte(EXEC) {
   } } };
 }
 
-var CABECA = [].map.call(document.querySelectorAll('meta[name^="apple"],meta[name="mobile-web-app-capable"],meta[name="viewport"],meta[name="theme-color"],meta[name="robots"],link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]'),
+var CABECA = [].map.call(document.querySelectorAll('meta[name^="apple"],meta[name="mobile-web-app-capable"],meta[name="viewport"],meta[name="theme-color"],meta[name="robots"],link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"],link[rel="apple-touch-startup-image"]'),
   function (e) { return e.outerHTML; }).join('') + '<title>Painel do Escritório</title>';
 /* Quando o painel abre pela cópia guardada, confere em segundo plano se há versão nova e avisa. */
 function verificarVersao(EXEC, hashAtual) {
@@ -121,7 +129,7 @@ if (cache) {
   else mostrar(cache, true);
 } else {
   buscarTela().then(function (h) { guardarCache(h); mostrar(h); }).catch(function () {
-    document.getElementById('msg').innerHTML = 'Não consegui abrir o painel. Confira a internet.<br><button onclick="location.reload()">Tentar de novo</button>';
+    var m = document.getElementById('msg'); m.className = 'erro'; m.innerHTML = 'Não consegui abrir o painel. Confira a internet.<br><button onclick="location.reload()">Tentar de novo</button>';
   });
 }
 </script>
